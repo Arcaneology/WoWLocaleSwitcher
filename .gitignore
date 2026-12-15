@@ -1,0 +1,14 @@
+*.exe
+*.pdb
+*.log
+*.bak
+*.ini
+*.lnk
+/log/
+/backup/
+/dist/
+/assets/app.ico
+/SHA256SUMS.txt
+.vs/
+bin/
+obj/

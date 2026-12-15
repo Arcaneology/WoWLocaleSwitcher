@@ -1,0 +1,47 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build single-file EXE (Zero-Dependency .NET 4.x csc)
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+          $hash = (Get-FileHash -LiteralPath .\WoWLocaleSwitcher.exe -Algorithm SHA256).Hash
+          "$hash  WoWLocaleSwitcher.exe" | Out-File -FilePath .\SHA256SUMS.txt -Encoding ascii
+          Get-Content .\SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WoWLocaleSwitcher-win
+          path: |
+            WoWLocaleSwitcher.exe
+            SHA256SUMS.txt
+            LICENSE
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            WoWLocaleSwitcher.exe
+            SHA256SUMS.txt
+            LICENSE
+          body: |
+            暗夜主题、四组快捷预设和独立的界面文字与语音选择。支持 12 种语言。
+            Windows 用户请下载 WoWLocaleSwitcher.exe。首次切换前请备份游戏配置。
+            SHA256SUMS.txt 用于核对下载文件。源码及程序按 MIT 许可证发布。
